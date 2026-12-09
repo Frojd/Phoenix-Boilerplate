@@ -1,4 +1,4 @@
-FROM ghcr.io/frojd/dockerimages/elixir-ubuntu-22-04:1.16
+FROM ghcr.io/frojd/dockerimages/elixir-ubuntu-26-04:1.20
 
 ENV SCAFFOLD_APP_NAME=phoenix_app \
     DATABASE_USER=postgres \
@@ -12,10 +12,10 @@ RUN mix local.hex --force \
     && mix local.rebar --force
 
 RUN apt-get update \
-    && apt-get install -y inotify-tools vim netcat \
+    && apt-get install -y inotify-tools vim netcat-openbsd \
     && rm -rf /var/lib/apt/lists/*
 
-RUN mix archive.install --force hex phx_new 1.7.11
+RUN mix archive.install --force hex phx_new 1.8.17
 
 WORKDIR /app
 ADD . /app

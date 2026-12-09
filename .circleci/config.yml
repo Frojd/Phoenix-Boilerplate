@@ -1,4 +1,4 @@
-version: 2
+version: 2.1
 
 defaults: &defaults
   working_directory: /home/circleci/repo
@@ -41,7 +41,7 @@ executors:
       - image: cimg/base:stable-22.04
   elixir_with_postgres:
     docker:
-      - image: ghcr.io/frojd/dockerimages/elixir-ubuntu-22-04:1.16
+      - image: ghcr.io/frojd/dockerimages/elixir-ubuntu-26-04:1.20
         environment:
           DATABASE_USER: postgres
           DATABASE_PASSWORD: postgres
@@ -49,7 +49,7 @@ executors:
           DATABASE_TEST_NAME: circle_test
           DATABASE_HOST: localhost
           DATABASE_PORT: 5432
-      - image: postgis/postgis:10-2.5-alpine
+      - image: postgis/postgis:18-3.7-alpine
         environment:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
@@ -57,7 +57,7 @@ executors:
           POSTGRES_HOST_AUTH_METHOD: trust
   python:
     docker:
-      - image: cimg/python:3.8.13
+      - image: cimg/python:3.14
 
 jobs:
   checkout_code:
@@ -97,7 +97,7 @@ jobs:
           name: Compile app
           command: |
             cd src
-            MIX_ENV=prod mix release --env=prod
+            MIX_ENV=prod mix release
       - run:
           name: Move phoenix binary to workspace
           command: |
