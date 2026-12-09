@@ -13,6 +13,6 @@ rm -rf \
     src/_build \
     src/rel
 
-rm -f src/README.md src/mix.exs src/mix.lock src/.formatter.exs src/.gitignore
+rm -f src/AGENTS.md src/README.md src/mix.exs src/mix.lock src/.formatter.exs src/.gitignore
 
 cd -

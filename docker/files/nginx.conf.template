@@ -4,6 +4,11 @@ server {
 
   server_name example.com.test _;
 
+  # do not touch - uncommented when enabling ssl as described in README
+  #mkcert listen 443 ssl;
+  #mkcert ssl_certificate /etc/nginx/certs/cert.pem;
+  #mkcert ssl_certificate_key /etc/nginx/certs/cert-key.pem;
+
   client_max_body_size 128M;
 
   #access_log /app/logs/access.log;

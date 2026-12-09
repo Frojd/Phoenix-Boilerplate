@@ -1,33 +1,30 @@
 #!/bin/bash
-# Sync db and assets from prod to local
 #
+# Syncs database from prod to local
 # SSH-keys is mandatory
-# Example usage `scripts/prod_to_local.sh`
-
 set -e
 
-# Arguments
-LOCAL_DOMAIN=example.com.test:4000
-SSH_HOST=root@prod.domain.com
+readonly DB_WAIT_TIME=20  # Arbitrary timeout value for making sure the db is ready
+readonly LOCAL_DOMAIN=example.com.test:8000
+readonly SSH_HOST=deploy@example.com
+readonly DATABASE_NAME=example_app_db
 
-ROOTDIR=$(git rev-parse --show-toplevel)
-DOCKERDIR=$(cd ${ROOTDIR}/docker/; pwd)
-
+scripts_dir="$(cd "$( dirname "${BASH_SOURCE[0]}" )" >/dev/null 2>&1 && pwd)"
+docker_dir=${scripts_dir}/../docker
 
 echo "Creating database dump from prod..."
-ssh $SSH_HOST "export PGUSER=postgres && pg_dump example_app_db --no-owner > /tmp/db-dump.sql"
+ssh $SSH_HOST "export PGUSER=postgres && pg_dump $DATABASE_NAME --no-owner > /tmp/db-dump.sql"
 
 echo "Downloading database dump..."
-scp $SSH_HOST:/tmp/db-dump.sql $DOCKERDIR/files/db-dumps/db-dump.sql
+scp $SSH_HOST:/tmp/db-dump.sql $docker_dir/files/db-dumps/db-dump.sql
 ssh $SSH_HOST "rm /tmp/db-dump.sql"
 
-cd $ROOTDIR
-echo "Rebuilding docker containers."
+echo "Rebuilding database..."
+docker compose stop db
+docker compose rm -f db
+docker compose up -d db
 
-docker-compose stop
-docker-compose rm -f
-docker-compose up -d
+echo "Waiting for database ($DB_WAIT_TIME seconds)..."
+sleep $DB_WAIT_TIME
 
-echo "---"
-echo "Done!"
 echo "The application is ready at: $LOCAL_DOMAIN"
